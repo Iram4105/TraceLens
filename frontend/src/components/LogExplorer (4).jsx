@@ -16,9 +16,9 @@ import {
   Activity
 } from "lucide-react";
 
-const API_URL = "http://127.0.0.1:8000";
+const API_URL = import.meta.env.VITE_API_URL || "http://127.0.0.1:8000";
 const AWS_API_URL =
-  "https://p2ye9xicge.execute-api.ap-southeast-2.amazonaws.com";
+  import.meta.env.VITE_AWS_API_URL || "https://p2ye9xicge.execute-api.ap-southeast-2.amazonaws.com";
 
 function LogExplorer({ onAnalysis }) {
   const [logs, setLogs] = useState([]);

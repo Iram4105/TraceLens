@@ -2,7 +2,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Cloud, RefreshCw, Activity } from "lucide-react";
 
-const API = "https://p2ye9xicge.execute-api.ap-southeast-2.amazonaws.com";
+const API = import.meta.env.VITE_AWS_API_URL || "https://p2ye9xicge.execute-api.ap-southeast-2.amazonaws.com";
 
 export default function Services() {
   const [incidents, setIncidents] = useState([]);

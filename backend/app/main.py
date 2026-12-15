@@ -1,4 +1,6 @@
 
+import os
+
 from fastapi import FastAPI, UploadFile, File, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 
@@ -14,10 +16,20 @@ app = FastAPI(
     version="1.1.0"
 )
 
-# React frontend connection
+
+# CORS configuration: local development + production frontend
+allowed_origins = [
+    origin.strip()
+    for origin in os.getenv(
+        "FRONTEND_ORIGINS",
+        "http://localhost:5173"
+    ).split(",")
+    if origin.strip()
+]
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:5173"],
+    allow_origins=allowed_origins,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -47,6 +59,7 @@ async def analyze_logs(file: UploadFile = File(...)):
 
     filename = file.filename or ""
 
+    # Validate file extension
     if not filename.lower().endswith((".log", ".txt")):
         raise HTTPException(
             status_code=400,
@@ -66,8 +79,10 @@ async def analyze_logs(file: UploadFile = File(...)):
                 file_content=content,
                 filename=filename
             )
+
         except Exception as exc:
             print(f"S3 upload failed: {type(exc).__name__}")
+
             raise HTTPException(
                 status_code=502,
                 detail="Unable to store the log file in AWS S3"
@@ -123,6 +138,7 @@ async def analyze_logs(file: UploadFile = File(...)):
 
     except Exception as exc:
         print(f"Log analysis failed: {type(exc).__name__}")
+
         raise HTTPException(
             status_code=500,
             detail="Log analysis failed. Check backend logs."

@@ -34,7 +34,7 @@ import LogExplorer from "./components/LogExplorer (4).jsx";// ==================
 // ==========================================
 
 const AWS_API_URL =
-  "https://p2ye9xicge.execute-api.ap-southeast-2.amazonaws.com";
+  import.meta.env.VITE_AWS_API_URL || "https://p2ye9xicge.execute-api.ap-southeast-2.amazonaws.com";
 
 // ==========================================
 // 2. DASHBOARD
