@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 
 import Incidents from "./pages/Incidents";
 import Services from "./pages/Services";
+import Walkthrough from "./pages/Walkthrough";
 
 
 import {
@@ -642,6 +643,8 @@ function AppRouter() {
   return (
     <BrowserRouter>
       <Routes>
+        <Route path="/walkthrough" element={<Walkthrough />} />
+
 
         <Route
           path="/"
