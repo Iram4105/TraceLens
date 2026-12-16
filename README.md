@@ -9,7 +9,7 @@
 <p>
   <a href="https://trace-lens-five.vercel.app"><strong>🚀 Live Demo</strong></a>
   &nbsp; · &nbsp;
-  <a href="https://github.com/Iram4105/TraceLens/blob/main/frontend/src/assets/TraceLens-Walkthrough.mp4"><strong>▶ Watch Walkthrough</strong></a>
+  <a href="https://trace-lens-five.vercel.app/walkthrough"><strong>▶ Watch Walkthrough</strong></a>
   &nbsp; · &nbsp;
   <a href="https://github.com/Iram4105/TraceLens"><strong>⭐ Source Code</strong></a>
 </p>
