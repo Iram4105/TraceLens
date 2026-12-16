@@ -1,17 +1,61 @@
-# TraceLens — AI-Assisted Incident Investigation Platform
+<div align="center">
+
+# 🔎 TraceLens
+
+### AI-Assisted Incident Investigation Platform
+
+**Turn raw application logs into structured insights and actionable incident investigations.**
+
+<p>
+  <a href="https://trace-lens-five.vercel.app"><strong>🚀 Live Demo</strong></a>
+  &nbsp; · &nbsp;
+  <a href="https://github.com/Iram4105/TraceLens/blob/main/frontend/src/assets/TraceLens-Walkthrough.mp4"><strong>▶ Watch Walkthrough</strong></a>
+  &nbsp; · &nbsp;
+  <a href="https://github.com/Iram4105/TraceLens"><strong>⭐ Source Code</strong></a>
+</p>
+
+![React](https://img.shields.io/badge/React-20232A?style=for-the-badge&logo=react&logoColor=61DAFB)
+![FastAPI](https://img.shields.io/badge/FastAPI-009688?style=for-the-badge&logo=fastapi&logoColor=white)
+![Python](https://img.shields.io/badge/Python-3776AB?style=for-the-badge&logo=python&logoColor=white)
+![AWS](https://img.shields.io/badge/AWS-232F3E?style=for-the-badge&logo=amazonaws&logoColor=FF9900)
+![Vercel](https://img.shields.io/badge/Vercel-000000?style=for-the-badge&logo=vercel&logoColor=white)
+
+</div>
+
+---
+
+## ✨ Overview
 
 TraceLens is a cloud-based log analysis and incident investigation platform designed to help developers understand application failures faster. It ingests application log files, parses log entries, groups recurring errors into incidents, suggests probable root causes using explainable rules, and stores log and incident data using AWS services.
 
-> **Project status:** Active development. The current version supports log-file upload, parsing, rule-based incident detection, explainable root-cause suggestions, and AWS-backed incident data retrieval. Advanced monitoring and AI capabilities listed in the roadmap are planned, not yet implemented.
+> **🚧 Project status — Active development:** The current version supports log-file upload, parsing, rule-based incident detection, explainable root-cause suggestions, and AWS-backed incident data retrieval. Advanced monitoring and AI capabilities in the roadmap are planned, not yet implemented.
 
-## Demo
+## 🧭 Quick Navigation
 
-- **Live frontend:** [TraceLens](https://trace-lens-five.vercel.app)
-- **Demo video:** [Watch the TraceLens walkthrough](https://github.com/Iram4105/TraceLens/blob/main/frontend/src/assets/TraceLens-Walkthrough.mp4)
+- [Live Demo & Walkthrough](#-demo)
+- [Architecture](#-architecture)
+- [Key Features](#-what-tracelens-does)
+- [Technology Stack](#-technology-stack)
+- [API Overview](#-api-overview)
+- [Run Locally](#-run-locally)
+- [Configuration](#-configuration)
+- [Roadmap](#-planned-functionalities--roadmap)
+- [Testing & Security](#-testing)
+- [Limitations](#-current-limitations)
+
+## 🎬 Demo
+
+| Resource | Link |
+|---|---|
+| 🌐 Live frontend | [Open TraceLens](https://trace-lens-five.vercel.app) |
+| ▶ Product walkthrough | [Watch the 1-minute walkthrough](https://github.com/Iram4105/TraceLens/blob/main/frontend/src/assets/TraceLens-Walkthrough.mp4) |
+| 💻 Source code | [GitHub repository](https://github.com/Iram4105/TraceLens) |
 
 The walkthrough demonstrates the TraceLens dashboard and its log analysis and incident investigation flow.
 
-## What We Built
+## 🏗️ Architecture
+
+We built TraceLens as a four-layer incident investigation application:
 
 We built TraceLens as a four-layer incident investigation application:
 
@@ -20,48 +64,23 @@ We built TraceLens as a four-layer incident investigation application:
 3. **Processing layer** — AWS API Gateway invokes AWS Lambda to analyze the stored S3 log object and provide AWS-backed incident data.
 4. **Storage layer** — Amazon S3 stores uploaded log files, while Amazon DynamoDB stores incident and upload-summary records.
 
-### Architecture at a glance
+### System flow
 
-```text
-                 User
-                  |
-                  v
-        React + Vite Dashboard
-                  |
-          Upload .log / .txt
-                  |
-                  v
-             FastAPI API
-        (validation and parsing)
-                  |
-                  v
-             Amazon S3
-          (raw log storage)
-                  |
-          object_key returned
-                  |
-                  v
-          Amazon API Gateway
-                  |
-                  v
-             AWS Lambda
-       (AWS-side log processing)
-                  |
-           +------+------+
-           |             |
-           v             v
-       DynamoDB      API responses
-   (incidents and       |
-    upload summaries)  |
-           +-------------+
-                  |
-                  v
-          TraceLens Dashboard
+```mermaid
+flowchart TD
+    U[User] --> FE[React + Vite Dashboard]
+    FE -->|Upload .log / .txt| API[FastAPI API]
+    API -->|Validate and parse| S3[(Amazon S3)]
+    S3 -->|Return object key| GW[Amazon API Gateway]
+    GW --> L[AWS Lambda]
+    L --> DB[(Amazon DynamoDB)]
+    DB -->|Saved incidents and upload summaries| FE
+    L -->|Analysis response| FE
 ```
 
 The current upload flow calls FastAPI first and then calls the AWS `/analyze` endpoint with the S3 object key. Dashboard and history views retrieve saved data through the API Gateway endpoints.
 
-## What TraceLens Does
+## 🔍 What TraceLens Does
 
 ### 1. Upload application logs
 - Accepts `.log` and `.txt` files.
@@ -121,7 +140,7 @@ The AWS-backed dashboard retrieves:
 
 The Incidents page supports searching, severity filtering, refreshing data, and expanding an incident to inspect its details. The Services page presents service-related information from the available AWS data.
 
-## Current Features
+## ✅ Current Features
 
 | Feature | Current capability |
 |---|---|
@@ -140,7 +159,7 @@ The Incidents page supports searching, severity filtering, refreshing data, and 
 | Incident explorer | Search, severity filter, refresh and investigation details |
 | Services view | Service-related incident information |
 
-## Technology Stack
+## 🧰 Technology Stack
 
 ### Frontend
 - **React** — component-based user interface
@@ -172,7 +191,7 @@ The Incidents page supports searching, severity filtering, refreshing data, and 
 - **Git and GitHub** — source control
 - **Windows / PowerShell** — local development environment
 
-## API Overview
+## 🔌 API Overview
 
 The current application uses these endpoints:
 
@@ -187,7 +206,7 @@ The current application uses these endpoints:
 
 The last four endpoints are exposed through the configured API Gateway base URL. Request and response schemas should be confirmed against the deployed API before integrating external clients.
 
-## Run Locally
+## ⚙️ Run Locally
 
 ### Prerequisites
 - Python 3.11 or newer (the deployment environment is configured for Python 3.12)
@@ -273,7 +292,7 @@ Open http://localhost:5173.
 
 For a production frontend deployment, set `VITE_API_URL` to the deployed FastAPI base URL and `VITE_AWS_API_URL` to the API Gateway base URL in the hosting provider's environment-variable settings, then rebuild/redeploy the frontend.
 
-## Configuration
+## 🔐 Configuration
 
 | Variable | Used by | Description |
 |---|---|---|
@@ -285,7 +304,7 @@ For a production frontend deployment, set `VITE_API_URL` to the deployed FastAPI
 
 Never expose AWS credentials in frontend variables. Vite variables prefixed with `VITE_` are bundled into client-side code and are public.
 
-## Planned Functionalities / Roadmap
+## 🗺️ Planned Functionalities / Roadmap
 
 The following are proposed additions. They are **not represented as completed features**.
 
@@ -332,7 +351,7 @@ The following are proposed additions. They are **not represented as completed fe
 - [ ] Incident analytics and recurring-failure reports
 - [ ] Team and service-level performance summaries
 
-## Testing
+## 🧪 Testing
 
 The following local checks have been run during development:
 - Log parser test script
@@ -344,7 +363,7 @@ The following local checks have been run during development:
 
 These checks do not replace end-to-end tests against the deployed AWS services. A full deployment smoke test should verify upload, S3 storage, Lambda processing, DynamoDB persistence, and dashboard retrieval.
 
-## Security Notes
+## 🛡️ Security Notes
 
 - Keep the S3 bucket private.
 - Use IAM roles for AWS workloads instead of hard-coded access keys.
@@ -353,7 +372,7 @@ These checks do not replace end-to-end tests against the deployed AWS services. 
 - Add authentication and authorization before using the platform with sensitive or multi-user logs.
 - Treat uploaded logs as potentially sensitive; define retention, access and deletion policies before production use.
 
-## Current Limitations
+## ⚠️ Current Limitations
 
 - The parser currently supports a specific timestamp/severity/service log format; arbitrary log formats are not automatically detected.
 - Incident grouping currently uses exact service and error-message matches.
@@ -363,7 +382,7 @@ These checks do not replace end-to-end tests against the deployed AWS services. 
 - Authentication, team collaboration, alert delivery and distributed tracing are roadmap items.
 - Production backend availability and the complete AWS upload-to-dashboard flow must be verified in the target environment.
 
-## Repository Structure
+## 📁 Repository Structure
 
 ```text
 TraceLens/
@@ -389,7 +408,7 @@ TraceLens/
 
 This is a high-level view of the main application files; additional frontend components, configuration and test files may also exist.
 
-## Contributing
+## 🤝 Contributing
 
 Contributions and suggestions are welcome.
 
@@ -399,11 +418,11 @@ Contributions and suggestions are welcome.
 4. Run backend checks and `npm run build`.
 5. Open a pull request describing the change.
 
-## License
+## 📄 License
 
 No license has been specified yet. Unless a license is added to this repository, standard copyright applies and reuse/redistribution permissions are not explicitly granted.
 
-## Author
+## 👩‍💻 Author
 
 **TraceLens** — built as a cloud and software engineering project to explore log analysis, incident detection, explainable root-cause investigation and AWS-based application architecture.
 
