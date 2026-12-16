@@ -9,7 +9,7 @@
 <p>
   <a href="https://trace-lens-five.vercel.app"><strong>🚀 Live Demo</strong></a>
   &nbsp; · &nbsp;
-  <a href="https://trace-lens-five.vercel.app/walkthrough"><strong>▶ Watch Walkthrough</strong></a>
+  <a href="#-demo"><strong>▶ Product Walkthrough</strong></a>
   &nbsp; · &nbsp;
   <a href="https://github.com/Iram4105/TraceLens"><strong>⭐ Source Code</strong></a>
 </p>
@@ -30,6 +30,22 @@ TraceLens is a cloud-based log analysis and incident investigation platform desi
 
 > **🚧 Project status — Active development:** The current version supports log-file upload, parsing, rule-based incident detection, explainable root-cause suggestions, and AWS-backed incident data retrieval. Advanced monitoring and AI capabilities in the roadmap are planned, not yet implemented.
 
+## 🎬 Demo
+
+### TraceLens — Product Walkthrough
+
+<video src="https://raw.githubusercontent.com/Iram4105/TraceLens/main/frontend/src/assets/TraceLens-Walkthrough.mp4" controls playsinline preload="metadata" width="100%">
+  Your browser does not support embedded video. <a href="https://raw.githubusercontent.com/Iram4105/TraceLens/main/frontend/src/assets/TraceLens-Walkthrough.mp4">Open the TraceLens walkthrough</a>.
+</video>
+
+<p align="center">
+  <a href="https://trace-lens-five.vercel.app"><strong>🚀 Open Live Demo</strong></a>
+  &nbsp; · &nbsp;
+  <a href="https://github.com/Iram4105/TraceLens"><strong>💻 Source Code</strong></a>
+</p>
+
+The walkthrough demonstrates the TraceLens dashboard and its log analysis and incident investigation flow.
+
 ## 🧭 Quick Navigation
 
 - [Live Demo & Walkthrough](#-demo)
@@ -43,19 +59,7 @@ TraceLens is a cloud-based log analysis and incident investigation platform desi
 - [Testing & Security](#-testing)
 - [Limitations](#-current-limitations)
 
-## 🎬 Demo
-
-| Resource | Link |
-|---|---|
-| 🌐 Live frontend | [Open TraceLens](https://trace-lens-five.vercel.app) |
-| ▶ Product walkthrough | [Watch the 1-minute walkthrough](https://github.com/Iram4105/TraceLens/blob/main/frontend/src/assets/TraceLens-Walkthrough.mp4) |
-| 💻 Source code | [GitHub repository](https://github.com/Iram4105/TraceLens) |
-
-The walkthrough demonstrates the TraceLens dashboard and its log analysis and incident investigation flow.
-
 ## 🏗️ Architecture
-
-We built TraceLens as a four-layer incident investigation application:
 
 We built TraceLens as a four-layer incident investigation application:
 
