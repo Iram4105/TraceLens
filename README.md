@@ -9,8 +9,6 @@
 <p>
   <a href="https://trace-lens-five.vercel.app"><strong>🚀 Live Demo</strong></a>
   &nbsp; · &nbsp;
-  <a href="#-demo"><strong>▶ Product Walkthrough</strong></a>
-  &nbsp; · &nbsp;
   <a href="https://github.com/Iram4105/TraceLens"><strong>⭐ Source Code</strong></a>
 </p>
 
@@ -32,23 +30,15 @@ TraceLens is a cloud-based log analysis and incident investigation platform desi
 
 ## 🎬 Demo
 
-### TraceLens — Product Walkthrough
-
-<video src="https://raw.githubusercontent.com/Iram4105/TraceLens/main/frontend/src/assets/TraceLens-Walkthrough.mp4" controls playsinline preload="metadata" width="100%">
-  Your browser does not support embedded video. <a href="https://raw.githubusercontent.com/Iram4105/TraceLens/main/frontend/src/assets/TraceLens-Walkthrough.mp4">Open the TraceLens walkthrough</a>.
-</video>
-
 <p align="center">
   <a href="https://trace-lens-five.vercel.app"><strong>🚀 Open Live Demo</strong></a>
   &nbsp; · &nbsp;
   <a href="https://github.com/Iram4105/TraceLens"><strong>💻 Source Code</strong></a>
 </p>
 
-The walkthrough demonstrates the TraceLens dashboard and its log analysis and incident investigation flow.
-
 ## 🧭 Quick Navigation
 
-- [Live Demo & Walkthrough](#-demo)
+- [Live Demo & ](#-demo)
 - [Architecture](#-architecture)
 - [Key Features](#-what-tracelens-does)
 - [Technology Stack](#-technology-stack)
