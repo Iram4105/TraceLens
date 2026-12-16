@@ -7,9 +7,9 @@ TraceLens is a cloud-based log analysis and incident investigation platform desi
 ## Demo
 
 - **Live frontend:** [TraceLens](https://trace-lens-five.vercel.app)
-- **Demo video:** **[Add the short demo video link here](#)**
+- **Demo video:** [Watch the TraceLens walkthrough](https://github.com/Iram4105/TraceLens/blob/main/frontend/src/assets/TraceLens-Walkthrough.mp4)
 
-The demo video should show: opening the dashboard, uploading a sample `.log` or `.txt` file, reviewing parsed logs and detected incidents, and opening the Incidents and Services pages.
+The walkthrough demonstrates the TraceLens dashboard and its log analysis and incident investigation flow.
 
 ## What We Built
 
