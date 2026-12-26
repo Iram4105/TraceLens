@@ -640,15 +640,17 @@ function AppRouter() {
         <Route
           path="/logs"
           element={
-            <LogExplorer
-              onAnalysis={(data) => {
-                setAnalysis({
-                  incidents: data.incidents || [],
-                  summary: data.summary || {},
-                  historical: false,
-                });
-              }}
-            />
+            <DashboardLayout>
+              <LogExplorer
+                onAnalysis={(data) => {
+                  setAnalysis({
+                    incidents: data.incidents || [],
+                    summary: data.summary || {},
+                    historical: false,
+                  });
+                }}
+              />
+            </DashboardLayout>
           }
         />
 
