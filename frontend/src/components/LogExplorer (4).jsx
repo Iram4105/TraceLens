@@ -34,6 +34,7 @@ function LogExplorer({ onAnalysis }) {
   const [search, setSearch] = useState("");
   const [level, setLevel] = useState("ALL");
   const [serviceFilter, setServiceFilter] = useState("ALL");
+  const [incidentFilter, setIncidentFilter] = useState("ALL");
   const [dateFrom, setDateFrom] = useState("");
   const [dateTo, setDateTo] = useState("");
   const [selectedIncident, setSelectedIncident] = useState(null);
@@ -114,6 +115,7 @@ function LogExplorer({ onAnalysis }) {
       setSearch("");
       setLevel("ALL");
       setServiceFilter("ALL");
+    setIncidentFilter("ALL");
       setDateFrom("");
       setDateTo("");
       setSelectedIncident(null);
@@ -146,13 +148,16 @@ function LogExplorer({ onAnalysis }) {
       log.rawLine.toLowerCase().includes(term);
     const matchesLevel = level === "ALL" || log.severity === level;
     const matchesService = serviceFilter === "ALL" || log.service === serviceFilter;
+    const selectedForFilter = incidents.find((item) => String(item.incident_id || item.normalized_signature || `${item.service}:${item.error_message}`) === incidentFilter);
+    const incidentLines = selectedForFilter ? new Set([...(selectedForFilter.line_numbers || []), ...(selectedForFilter.evidence || []).map((entry) => entry.line_number)]) : null;
+    const matchesIncident = !incidentLines || incidentLines.has(log.lineNumber);
     const timestamp = new Date(log.timestamp);
     const matchesFrom = !dateFrom || (Number.isFinite(timestamp.getTime()) &&
       timestamp >= new Date(`${dateFrom}T00:00:00`));
     const matchesTo = !dateTo || (Number.isFinite(timestamp.getTime()) &&
       timestamp <= new Date(`${dateTo}T23:59:59`));
-    return matchesSearch && matchesLevel && matchesService && matchesFrom && matchesTo;
-  }), [logs, search, level, serviceFilter, dateFrom, dateTo]);
+    return matchesSearch && matchesLevel && matchesService && matchesIncident && matchesFrom && matchesTo;
+  }), [logs, incidents, search, level, serviceFilter, incidentFilter, dateFrom, dateTo]);
 
   const counts = {
     ALL: logs.length,
@@ -412,6 +417,13 @@ function LogExplorer({ onAnalysis }) {
             <option value="ALL">All services</option>
             {services.map((service) => <option key={service} value={service}>{service}</option>)}
           </select>
+          <select value={incidentFilter} onChange={(event) => setIncidentFilter(event.target.value)} className="bg-[#09090f] border border-white/10 rounded-lg px-4 py-3 text-sm">
+            <option value="ALL">All incidents</option>
+            {incidents.map((item, index) => {
+              const id = String(item.incident_id || item.normalized_signature || `${item.service}:${item.error_message}:${index}`);
+              return <option key={id} value={id}>{item.service}: {(item.error_message || item.message || "Incident").slice(0, 55)}</option>;
+            })}
+          </select>
           <label className="text-xs text-slate-500">From
             <input type="date" value={dateFrom} onChange={(event) => setDateFrom(event.target.value)}
               className="block w-full mt-1 bg-[#09090f] border border-white/10 rounded-lg px-3 py-2 text-sm text-slate-200" />
@@ -472,7 +484,7 @@ function LogExplorer({ onAnalysis }) {
                       <td className="p-4 whitespace-nowrap text-slate-400">{log.timestamp}</td>
                       <td className="p-4"><span className={`px-3 py-1 rounded-full text-xs ${severityStyle[log.severity] || "bg-gray-500/10 text-gray-400"}`}>{log.severity}</span></td>
                       <td className="p-4 text-slate-300">{log.service}</td>
-                      <td className="p-4 text-slate-300 min-w-64 font-mono">{log.message}</td>
+                      <td className="p-4 text-slate-300 min-w-64 font-mono">{search.trim() && log.message.toLowerCase().includes(search.trim().toLowerCase()) ? <>{log.message.split(new RegExp(`(${search.trim().replace(/[.*+?^${}()|[\\]\\\\]/g, "\\\\                      <td className="p-4 text-slate-300 min-w-64 font-mono">{log.message}</td>")})`, "ig")).map((part, index) => part.toLowerCase() === search.trim().toLowerCase() ? <mark key={index} className="bg-yellow-300/30 text-yellow-100 rounded px-0.5">{part}</mark> : part)}</> : log.message}</td>
                     </tr>
                   );
                 })}
