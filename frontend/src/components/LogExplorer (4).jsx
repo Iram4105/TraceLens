@@ -1,5 +1,5 @@
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import axios from "axios";
 
 import {
@@ -21,6 +21,15 @@ const AWS_API_URL =
   import.meta.env.VITE_AWS_API_URL || "https://p2ye9xicge.execute-api.ap-southeast-2.amazonaws.com";
 
 function LogExplorer({ onAnalysis }) {
+  const fileInputRef = useRef(null);
+  const [isDragging, setIsDragging] = useState(false);
+
+  useEffect(() => {
+    document.title = "Log Explorer";
+    return () => {
+      document.title = "TraceLens";
+    };
+  }, []);
   const [logs, setLogs] = useState([]);
   const [incidents, setIncidents] = useState([]);
   const [rootCauses, setRootCauses] = useState([]);
@@ -34,10 +43,8 @@ function LogExplorer({ onAnalysis }) {
   const [loading, setLoading] = useState(false);
 
   // Upload file, analyze it with FastAPI, then invoke AWS Lambda
-  const handleFileUpload = async (event) => {
-    const file = event.target.files?.[0];
-
-    if (!file) return;
+  const handleFileUpload = async (file) => {
+    if (!file || loading) return;
 
     setError("");
 
@@ -51,14 +58,12 @@ function LogExplorer({ onAnalysis }) {
       setError(
         `Selected file "${file.name}" is not supported. Choose a file ending exactly in .log or .txt.`
       );
-      event.target.value = "";
       return;
     }
 
     // Reject empty files before uploading.
     if (file.size === 0) {
       setError("The uploaded file is empty. Please select a valid log file.");
-      event.target.value = "";
       return;
     }
 
@@ -144,7 +149,6 @@ function LogExplorer({ onAnalysis }) {
       }
     } finally {
       setLoading(false);
-      event.target.value = "";
     }
   };
 
@@ -205,23 +209,32 @@ function LogExplorer({ onAnalysis }) {
           </p>
         </div>
 
-        <label className="flex items-center gap-2 px-5 py-3 bg-violet-600 hover:bg-violet-500 rounded-xl cursor-pointer text-sm font-medium">
+        <button
+          type="button"
+          onClick={() => fileInputRef.current?.click()}
+          disabled={loading}
+          className="flex items-center gap-2 px-5 py-3 bg-violet-600 hover:bg-violet-500 disabled:opacity-50 rounded-xl text-sm font-medium"
+        >
           {loading ? (
             <Loader2 size={18} className="animate-spin" />
           ) : (
             <Upload size={18} />
           )}
-
           {loading ? "Analyzing..." : "Upload Logs"}
+        </button>
 
-          <input
-            type="file"
-            accept=".log,.txt"
-            className="hidden"
-            disabled={loading}
-            onChange={handleFileUpload}
-          />
-        </label>
+        <input
+          ref={fileInputRef}
+          type="file"
+          accept=".log,.txt"
+          className="hidden"
+          disabled={loading}
+          onChange={(event) => {
+            const file = event.target.files?.[0];
+            event.target.value = "";
+            handleFileUpload(file);
+          }}
+        />
       </div>
 
       {/* Error Message */}
@@ -519,8 +532,50 @@ function LogExplorer({ onAnalysis }) {
         </div>
 
         {filteredLogs.length === 0 ? (
-          <div className="py-16 text-center">
-
+          <div
+            role={logs.length === 0 ? "button" : undefined}
+            tabIndex={logs.length === 0 && !loading ? 0 : undefined}
+            aria-label={logs.length === 0 ? "Upload a log file" : "No matching logs found"}
+            onClick={() => {
+              if (logs.length === 0 && !loading) fileInputRef.current?.click();
+            }}
+            onKeyDown={(event) => {
+              if (
+                logs.length === 0 &&
+                !loading &&
+                (event.key === "Enter" || event.key === " ")
+              ) {
+                event.preventDefault();
+                fileInputRef.current?.click();
+              }
+            }}
+            onDragOver={(event) => {
+              if (logs.length === 0 && !loading) {
+                event.preventDefault();
+                setIsDragging(true);
+              }
+            }}
+            onDragLeave={(event) => {
+              event.preventDefault();
+              setIsDragging(false);
+            }}
+            onDrop={(event) => {
+              event.preventDefault();
+              setIsDragging(false);
+              if (!loading && logs.length === 0) {
+                handleFileUpload(event.dataTransfer.files?.[0]);
+              }
+            }}
+            className={`py-16 px-5 text-center transition-colors ${
+              logs.length === 0 && !loading
+                ? "cursor-pointer hover:bg-violet-500/5 focus:outline-none focus:ring-2 focus:ring-violet-500"
+                : ""
+            } ${
+              isDragging
+                ? "bg-violet-500/10 border-2 border-dashed border-violet-400"
+                : ""
+            }`}
+          >
             <FileText
               size={38}
               className="mx-auto text-slate-600 mb-4"
@@ -538,6 +593,13 @@ function LogExplorer({ onAnalysis }) {
                 : "Try changing your search or severity filter."}
             </p>
 
+            {logs.length === 0 && (
+              <p className="text-sm text-violet-400 mt-4">
+                {isDragging
+                  ? "Drop your file here"
+                  : "Click here or drag and drop your log file"}
+              </p>
+            )}
           </div>
         ) : (
           <div className="overflow-x-auto">
