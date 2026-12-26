@@ -67,3 +67,21 @@ def upload_log_file(file_content: bytes, filename: str):
 
     except (ClientError, BotoCoreError) as error:
         raise RuntimeError(f"S3 upload failed: {error}") from error
+
+
+def create_log_download_url(object_key: str, expires_in: int = 300):
+    """Create a short-lived download URL for a TraceLens-owned S3 log object."""
+    if not S3_BUCKET_NAME:
+        raise ValueError("S3_BUCKET_NAME is missing from .env")
+    if not object_key or not object_key.startswith("logs/") or ".." in object_key.split("/"):
+        raise ValueError("Invalid TraceLens log object key")
+
+    try:
+        client = get_s3_client()
+        return client.generate_presigned_url(
+            "get_object",
+            Params={"Bucket": S3_BUCKET_NAME, "Key": object_key},
+            ExpiresIn=max(60, min(int(expires_in), 900))
+        )
+    except (ClientError, BotoCoreError) as error:
+        raise RuntimeError(f"Unable to create S3 download URL: {error}") from error
