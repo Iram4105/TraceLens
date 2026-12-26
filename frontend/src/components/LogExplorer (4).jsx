@@ -82,14 +82,15 @@ function LogExplorer({ onAnalysis }) {
         throw new Error("Invalid response received from AWS.");
       }
 
-      const formattedLogs = awsData.logs.map((log, index) => ({
+      const formattedLogs = (localData.logs || awsData.logs).map((log, index) => ({
         id: log.line_number ?? index + 1,
         lineNumber: log.line_number ?? index + 1,
         timestamp: log.timestamp || "Unknown",
         service: log.service || "Unknown",
         severity: log.level || "INFO",
         message: log.message || "",
-        rawLine: log.raw_line || log.message || ""
+        rawLine: log.raw_line || log.message || "",
+        stackTrace: log.stack_trace || []
       }));
 
       // Lambda remains the persisted incident source. Enrich its incidents with
@@ -343,9 +344,22 @@ function LogExplorer({ onAnalysis }) {
                         </div>
                       )}
                       {incident.source_file?.object_key && (
-                        <p className="text-xs text-slate-500 mt-3 flex items-center gap-2 break-all">
-                          <ExternalLink size={13} /> S3 source: {incident.source_file.object_key}
-                        </p>
+                        <div className="mt-3 flex flex-wrap items-center gap-3 text-xs">
+                          <span className="text-slate-500 break-all">AWS S3 source: {incident.source_file.object_key}</span>
+                          <button type="button" onClick={async () => {
+                            try {
+                              const response = await axios.get(`${API_URL}/api/logs/download`, {
+                                params: { object_key: incident.source_file.object_key }
+                              });
+                              if (!response.data?.download_url) throw new Error("Download URL was not returned.");
+                              window.open(response.data.download_url, "_blank", "noopener,noreferrer");
+                            } catch (downloadError) {
+                              setError(downloadError.response?.data?.detail || downloadError.message || "Unable to retrieve original S3 log.");
+                            }
+                          }} className="inline-flex items-center gap-1 text-violet-300 hover:text-violet-200">
+                            <ExternalLink size={13} /> Open original log
+                          </button>
+                        </div>
                       )}
                     </div>
                   )}
@@ -484,7 +498,17 @@ function LogExplorer({ onAnalysis }) {
                       <td className="p-4 whitespace-nowrap text-slate-400">{log.timestamp}</td>
                       <td className="p-4"><span className={`px-3 py-1 rounded-full text-xs ${severityStyle[log.severity] || "bg-gray-500/10 text-gray-400"}`}>{log.severity}</span></td>
                       <td className="p-4 text-slate-300">{log.service}</td>
-                      <td className="p-4 text-slate-300 min-w-64 font-mono">{search.trim() && log.message.toLowerCase().includes(search.trim().toLowerCase()) ? <>{log.message.split(new RegExp(`(${search.trim().replace(/[.*+?^${}()|[\\]\\\\]/g, "\\\\                      <td className="p-4 text-slate-300 min-w-64 font-mono">{log.message}</td>")})`, "ig")).map((part, index) => part.toLowerCase() === search.trim().toLowerCase() ? <mark key={index} className="bg-yellow-300/30 text-yellow-100 rounded px-0.5">{part}</mark> : part)}</> : log.message}</td>
+                      <td className="p-4 text-slate-300 min-w-64 font-mono">{search.trim() && log.message.toLowerCase().includes(search.trim().toLowerCase()) ? <>{log.message.split(new RegExp(`(${search.trim().replace(/[.*+?^${}()|[\\]\\\\]/g, "\\\\                      <td className="p-4 text-slate-300 min-w-64 font-mono">
+                        {search.trim() && log.message.toLowerCase().includes(search.trim().toLowerCase())
+                          ? log.message.split(search.trim()).map((part, index) => <span key={index}>{index > 0 && <mark className="bg-yellow-300/30 text-yellow-100 rounded px-0.5">{search.trim()}</mark>}{part}</span>)
+                          : log.message}
+                        {log.stackTrace.length > 0 && (
+                          <details className="mt-2 text-xs text-slate-400">
+                            <summary className="cursor-pointer text-violet-300">View {log.stackTrace.length} stack-trace line(s)</summary>
+                            <pre className="mt-2 whitespace-pre-wrap break-all">{log.stackTrace.map((entry) => "#" + entry.line_number + " " + entry.raw_line).join("\n")}</pre>
+                          </details>
+                        )}
+                      </td>")})`, "ig")).map((part, index) => part.toLowerCase() === search.trim().toLowerCase() ? <mark key={index} className="bg-yellow-300/30 text-yellow-100 rounded px-0.5">{part}</mark> : part)}</> : log.message}</td>
                     </tr>
                   );
                 })}
