@@ -173,42 +173,49 @@ export default function Incidents() {
               <tbody className="divide-y divide-white/5">
                 {filtered.map((item, index) => {
                   const status = getStatus(item);
-                  return <tr key={item.incident_id || `${item.service}-${index}`} className="text-slate-300">
-                    <td className="py-4 pr-4"><p className="font-medium">{item.service || "Unknown"}</p><p className="text-slate-500 text-xs mt-1 max-w-md">{item.error_message || item.message || "No message"}</p></td>
-                    <td className="py-4"><span className={`px-3 py-1 rounded-full text-xs ${badge(item.severity)}`}>{item.severity || "UNKNOWN"}</span></td>
-                    <td className="py-4">{item.occurrence_count ?? 1}</td>
-                    <td className="py-4 text-slate-400 whitespace-nowrap">{formatDate(item.last_seen || item.first_seen)}</td>
-                    <td className="py-4"><span className={`px-2.5 py-1 rounded-full border text-xs ${STATUS_STYLES[status] || STATUS_STYLES.OPEN}`}>{status}</span></td>
-                    <td className="py-4"><button onClick={() => setSelected(selected === index ? null : index)} className="text-violet-400 flex items-center gap-1">{selected === index ? "Hide" : "Investigate"}{selected === index ? <ChevronUp size={15}/> : <ChevronDown size={15}/>}</button></td>
-                  </tr>;
+                  const isSelected = selected === index;
+                  return (
+                    <>
+                      <tr key={item.incident_id || `${item.service}-${index}`} className="text-slate-300">
+                        <td className="py-4 pr-4"><p className="font-medium">{item.service || "Unknown"}</p><p className="text-slate-500 text-xs mt-1 max-w-md">{item.error_message || item.message || "No message"}</p></td>
+                        <td className="py-4"><span className={`px-3 py-1 rounded-full text-xs ${badge(item.severity)}`}>{item.severity || "UNKNOWN"}</span></td>
+                        <td className="py-4">{item.occurrence_count ?? 1}</td>
+                        <td className="py-4 text-slate-400 whitespace-nowrap">{formatDate(item.last_seen || item.first_seen)}</td>
+                        <td className="py-4"><span className={`px-2.5 py-1 rounded-full border text-xs ${STATUS_STYLES[status] || STATUS_STYLES.OPEN}`}>{status}</span></td>
+                        <td className="py-4"><button onClick={() => setSelected(isSelected ? null : index)} className="text-violet-400 flex items-center gap-1">{isSelected ? "Hide" : "Investigate"}{isSelected ? <ChevronUp size={15}/> : <ChevronDown size={15}/>}</button></td>
+                      </tr>
+                      {isSelected && (
+                        <tr>
+                          <td colSpan={6} className="px-2 pb-4">
+                            <div className="p-5 rounded-xl border border-violet-500/30 bg-violet-500/5">
+                              <div className="flex flex-wrap justify-between items-center gap-3 mb-5">
+                                <div className="flex items-center gap-2"><AlertTriangle size={18} className="text-orange-400"/><h3 className="font-semibold">Incident Investigation & Timeline</h3></div>
+                                <label className="flex items-center gap-2 text-sm text-slate-300">Update status
+                                  <select value={status} disabled={savingStatus} onChange={(e) => updateStatus(item, e.target.value)} className="bg-[#09090f] border border-white/10 rounded-lg px-3 py-2 disabled:opacity-50">
+                                    {STATUS_OPTIONS.map((value) => <option key={value} value={value}>{value}</option>)}
+                                  </select>
+                                </label>
+                              </div>
+                              <p className="text-sm text-slate-400 mb-1">Error</p><p className="mb-4">{item.error_message || item.message || "Not available"}</p>
+                              <p className="text-sm text-slate-400 mb-1">Probable root cause</p><p className="mb-5">{item.probable_root_cause || item.root_cause || "Root-cause explanation is not included in the stored incident record. Review the error and related application logs."}</p>
+                              <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+                                <div className="rounded-lg bg-[#09090f] border border-white/5 p-4"><CalendarClock size={17} className="text-violet-300 mb-2"/><p className="text-xs text-slate-500">First seen in logs</p><p className="text-sm mt-1">{formatDate(item.first_seen)}</p></div>
+                                <div className="rounded-lg bg-[#09090f] border border-white/5 p-4"><Clock3 size={17} className="text-violet-300 mb-2"/><p className="text-xs text-slate-500">Last seen in logs</p><p className="text-sm mt-1">{formatDate(item.last_seen)}</p></div>
+                                <div className="rounded-lg bg-[#09090f] border border-white/5 p-4"><CheckCircle2 size={17} className="text-emerald-300 mb-2"/><p className="text-xs text-slate-500">Detected by TraceLens</p><p className="text-sm mt-1">{formatDate(item.detected_at)}</p></div>
+                              </div>
+                              <p className="text-xs text-emerald-300/80 mt-4">Incident status is saved in DynamoDB and is shared across devices.</p>
+                              <p className="text-sm text-slate-400 mt-4 mb-1">Related log line numbers</p><p>{Array.isArray(item.line_numbers) ? item.line_numbers.join(", ") : "Not available"}</p>
+                            </div>
+                          </td>
+                        </tr>
+                      )}
+                    </>
+                  );
                 })}
               </tbody>
             </table>
           </div>}
 
-        {selected !== null && filtered[selected] && (() => {
-          const item = filtered[selected];
-          const status = getStatus(item);
-          return <div className="mt-6 p-5 rounded-xl border border-violet-500/30 bg-violet-500/5">
-            <div className="flex flex-wrap justify-between items-center gap-3 mb-5">
-              <div className="flex items-center gap-2"><AlertTriangle size={18} className="text-orange-400"/><h3 className="font-semibold">Incident Investigation & Timeline</h3></div>
-              <label className="flex items-center gap-2 text-sm text-slate-300">Update status
-                <select value={status} disabled={savingStatus} disabled={savingStatus} onChange={(e) => updateStatus(item, e.target.value)} className="bg-[#09090f] border border-white/10 rounded-lg px-3 py-2 disabled:opacity-50">
-                  {STATUS_OPTIONS.map((value) => <option key={value} value={value}>{value}</option>)}
-                </select>
-              </label>
-            </div>
-            <p className="text-sm text-slate-400 mb-1">Error</p><p className="mb-4">{item.error_message || item.message || "Not available"}</p>
-            <p className="text-sm text-slate-400 mb-1">Probable root cause</p><p className="mb-5">{item.probable_root_cause || item.root_cause || "Root-cause explanation is not included in the stored incident record. Review the error and related application logs."}</p>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-              <div className="rounded-lg bg-[#09090f] border border-white/5 p-4"><CalendarClock size={17} className="text-violet-300 mb-2"/><p className="text-xs text-slate-500">First seen in logs</p><p className="text-sm mt-1">{formatDate(item.first_seen)}</p></div>
-              <div className="rounded-lg bg-[#09090f] border border-white/5 p-4"><Clock3 size={17} className="text-violet-300 mb-2"/><p className="text-xs text-slate-500">Last seen in logs</p><p className="text-sm mt-1">{formatDate(item.last_seen)}</p></div>
-              <div className="rounded-lg bg-[#09090f] border border-white/5 p-4"><CheckCircle2 size={17} className="text-emerald-300 mb-2"/><p className="text-xs text-slate-500">Detected by TraceLens</p><p className="text-sm mt-1">{formatDate(item.detected_at)}</p></div>
-            </div>
-            <p className="text-xs text-emerald-300/80 mt-4">Incident status is saved in DynamoDB and is shared across devices.</p>
-            <p className="text-sm text-slate-400 mt-4 mb-1">Related log line numbers</p><p>{Array.isArray(item.line_numbers) ? item.line_numbers.join(", ") : "Not available"}</p>
-          </div>;
-        })()}
       </div>
     </main>
   );
