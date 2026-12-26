@@ -1,13 +1,13 @@
 import os
 
-from fastapi import FastAPI, UploadFile, File, HTTPException
+from fastapi import FastAPI, UploadFile, File, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.services.log_parser import parse_logs
 from app.services.incident_detector import detect_incidents
 from app.services.root_cause_analyzer import analyze_root_causes
 from app.services.evidence_explorer import build_incident_evidence
-from app.services.s3_service import upload_log_file
+from app.services.s3_service import upload_log_file, create_log_download_url
 
 
 app = FastAPI(
@@ -47,6 +47,21 @@ def health_check():
         "backend": "FastAPI",
         "application": "TraceLens"
     }
+
+
+@app.get("/api/logs/download")
+def get_original_log_download(object_key: str = Query(..., min_length=6, max_length=1024)):
+    """Return a short-lived URL for an uploaded TraceLens log file."""
+    if not object_key.startswith("logs/") or ".." in object_key.split("/"):
+        raise HTTPException(status_code=400, detail="Invalid log object key")
+    try:
+        url = create_log_download_url(object_key)
+        return {"download_url": url, "expires_in_seconds": 300}
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+    except Exception as exc:
+        print(f"S3 download URL failed: {type(exc).__name__}")
+        raise HTTPException(status_code=502, detail="Unable to retrieve original log file")
 
 
 @app.post("/api/logs/analyze")
