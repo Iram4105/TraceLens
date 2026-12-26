@@ -75,34 +75,34 @@ export default function Incidents() {
 
   const updateStatus = async (incident, nextStatus) => {
     if (!incident.incident_id) {
-      setError("This incident has no incident_id, so AWS cannot update its status.");
+      setError("This incident has no incident_id, so its status cannot be updated.");
       return;
     }
     setSavingStatus(true);
     setError("");
     try {
-      const response = await fetch(`${API}/incidents/status`, {
-        method: "PATCH",
+      const response = await fetch(API + "/incidents/status", {
+        method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ incident_id: incident.incident_id, status: nextStatus }),
       });
-      const data = await response.json();
-      if (!response.ok || !data.success) throw new Error(data.error || `Status update failed: ${response.status}`);
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok || !data.success) {
+        throw new Error(data.error || "Status update failed (" + response.status + ")");
+      }
       setIncidents((current) => current.map((item) =>
         item.incident_id === incident.incident_id
-          ? { ...item, ...data.incident, status: nextStatus }
+          ? { ...item, ...(data.incident || {}), status: nextStatus }
           : item
       ));
-      setSelected(null);
     } catch (err) {
-      setError(err.message || "Unable to save incident status to DynamoDB.");
+      setError(err.message || "Could not save incident status to AWS.");
     } finally {
       setSavingStatus(false);
     }
   };
 
   const getStatus = (incident) => incident.status || "OPEN";
-
   const filtered = useMemo(() => incidents.filter((item) => {
     const term = search.toLowerCase();
     const matchesSearch =
@@ -193,7 +193,7 @@ export default function Incidents() {
             <div className="flex flex-wrap justify-between items-center gap-3 mb-5">
               <div className="flex items-center gap-2"><AlertTriangle size={18} className="text-orange-400"/><h3 className="font-semibold">Incident Investigation & Timeline</h3></div>
               <label className="flex items-center gap-2 text-sm text-slate-300">Update status
-                <select value={status} disabled={savingStatus} onChange={(e) => updateStatus(item, e.target.value)} className="bg-[#09090f] border border-white/10 rounded-lg px-3 py-2 disabled:opacity-50">
+                <select value={status} disabled={savingStatus} disabled={savingStatus} onChange={(e) => updateStatus(item, e.target.value)} className="bg-[#09090f] border border-white/10 rounded-lg px-3 py-2 disabled:opacity-50">
                   {STATUS_OPTIONS.map((value) => <option key={value} value={value}>{value}</option>)}
                 </select>
               </label>
