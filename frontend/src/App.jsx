@@ -20,6 +20,8 @@ import {
   TrendingUp,
   Upload,
   RefreshCw,
+  Menu,
+  X,
 } from "lucide-react";
 
 import {
@@ -30,7 +32,8 @@ import {
   useLocation,
 } from "react-router-dom";
 
-import LogExplorer from "./components/LogExplorer (4).jsx";// ==========================================
+import LogExplorer from "./components/LogExplorer (4).jsx";
+import DashboardCharts from "./components/DashboardCharts.jsx";// ==========================================
 // 1. API CONFIGURATION
 // ==========================================
 
@@ -191,41 +194,15 @@ function App({ analysis, loading, error }) {
               <TrendingUp className="text-violet-400" />
             </div>
 
-            <div className="h-56 flex flex-col justify-center items-center border border-dashed border-white/10 rounded-xl">
-
-              <Activity size={36} className="text-violet-400 mb-3" />
-
+            <div className="min-h-56">
               {loading ? (
-                <p className="text-slate-400">
+                <div className="h-56 flex items-center justify-center text-slate-400">
+                  <RefreshCw size={16} className="animate-spin mr-2" />
                   Loading dashboard information...
-                </p>
-              ) : analysis ? (
-                <>
-                  <p className="text-slate-300 font-medium">
-                    Analysis completed
-                  </p>
-
-                  <p className="text-slate-500 text-sm mt-2">
-                    {summary.total_lines ?? 0} total lines ·{" "}
-                    {summary.parsed_logs ?? 0} parsed logs
-                  </p>
-
-                  <p className="text-slate-500 text-sm mt-1">
-                    {summary.total_incidents ?? totalIncidents} incidents detected
-                  </p>
-                </>
+                </div>
               ) : (
-                <>
-                  <p className="text-slate-300 font-medium">
-                    No analysis available
-                  </p>
-
-                  <p className="text-slate-500 text-sm mt-1">
-                    Upload a log file to view incident statistics.
-                  </p>
-                </>
+                <DashboardCharts incidents={incidents} />
               )}
-
             </div>
           </div>
 
@@ -354,95 +331,98 @@ function App({ analysis, loading, error }) {
 
 function DashboardLayout({ children }) {
   const location = useLocation();
+  const [mobileOpen, setMobileOpen] = useState(false);
 
   const navItems = [
-    {
-      path: "/",
-      label: "Dashboard",
-      icon: LayoutDashboard,
-    },
-    {
-      path: "/incidents",
-      label: "Incidents",
-      icon: ShieldAlert,
-    },
-    {
-      path: "/logs",
-      label: "Log Explorer",
-      icon: FileText,
-    },
-    {
-      path: "/services",
-      label: "Services",
-      icon: Cloud,
-    },
+    { path: "/", label: "Dashboard", icon: LayoutDashboard },
+    { path: "/incidents", label: "Incidents", icon: ShieldAlert },
+    { path: "/logs", label: "Log Explorer", icon: FileText },
+    { path: "/services", label: "Services", icon: Cloud },
   ];
+
+  const navigation = (
+    <nav className="space-y-2">
+      {navItems.map((item) => {
+        const Icon = item.icon;
+        const active = location.pathname === item.path;
+        return (
+          <Link
+            key={item.path}
+            to={item.path}
+            onClick={() => setMobileOpen(false)}
+            className={`flex items-center gap-3 p-3 rounded-xl transition-colors ${
+              active
+                ? "bg-violet-600/20 text-violet-300"
+                : "text-slate-400 hover:bg-white/5 hover:text-slate-100"
+            }`}
+          >
+            <Icon size={19} />
+            {item.label}
+          </Link>
+        );
+      })}
+    </nav>
+  );
 
   return (
     <div className="min-h-screen bg-[#09090f] text-slate-100 flex">
-
-      <aside className="w-64 border-r border-white/10 bg-[#0d0d16] p-6 hidden md:flex flex-col">
-
+      <aside className="hidden md:flex w-64 shrink-0 border-r border-white/10 bg-[#0d0d16] p-6 flex-col">
         <div className="flex items-center gap-3 mb-12">
-          <div className="bg-violet-600 p-2 rounded-xl">
-            <Activity size={24} />
-          </div>
-
+          <div className="bg-violet-600 p-2 rounded-xl"><Activity size={24} /></div>
           <div>
-            <h1 className="text-xl font-bold">
-              TraceLens
-            </h1>
-            <p className="text-xs text-slate-500">
-              Incident Intelligence
-            </p>
+            <h1 className="text-xl font-bold">TraceLens</h1>
+            <p className="text-xs text-slate-500">Incident Intelligence</p>
           </div>
         </div>
-
-        <p className="text-xs text-slate-500 uppercase mb-4">
-          Workspace
-        </p>
-
-        <nav className="space-y-2">
-          {navItems.map((item) => {
-            const Icon = item.icon;
-
-            const active = location.pathname === item.path;
-
-            return (
-              <Link
-                key={item.path}
-                to={item.path}
-                className={`flex items-center gap-3 p-3 rounded-xl ${
-                  active
-                    ? "bg-violet-600/20 text-violet-400"
-                    : "text-slate-400 hover:bg-white/5"
-                }`}
-              >
-                <Icon size={19} />
-                {item.label}
-              </Link>
-            );
-          })}
-        </nav>
-
+        <p className="text-xs text-slate-500 uppercase mb-4">Workspace</p>
+        {navigation}
         <div className="mt-auto">
           <div className="flex items-center gap-3 p-3 text-slate-400">
             <Settings size={19} />
             Settings
           </div>
-
-          <p className="text-xs text-slate-600 mt-5">
-            TraceLens v1.0.0
-          </p>
+          <p className="text-xs text-slate-600 mt-5">TraceLens v1.0.0</p>
         </div>
       </aside>
 
-      {children}
+      <div className="md:hidden fixed inset-x-0 top-0 z-40 flex h-16 items-center justify-between border-b border-white/10 bg-[#0d0d16] px-4">
+        <div className="flex items-center gap-2">
+          <div className="rounded-lg bg-violet-600 p-2"><Activity size={19} /></div>
+          <span className="font-bold">TraceLens</span>
+        </div>
+        <button
+          type="button"
+          onClick={() => setMobileOpen((open) => !open)}
+          aria-label={mobileOpen ? "Close navigation menu" : "Open navigation menu"}
+          aria-expanded={mobileOpen}
+          className="rounded-lg border border-white/10 p-2 text-slate-200 hover:bg-white/5"
+        >
+          {mobileOpen ? <X size={20} /> : <Menu size={20} />}
+        </button>
+      </div>
 
+      {mobileOpen && (
+        <button
+          type="button"
+          aria-label="Close navigation overlay"
+          onClick={() => setMobileOpen(false)}
+          className="md:hidden fixed inset-0 z-30 bg-black/60"
+        />
+      )}
+      <aside className={`md:hidden fixed left-0 top-16 bottom-0 z-40 w-72 max-w-[85vw] border-r border-white/10 bg-[#0d0d16] p-5 transition-transform duration-200 ${
+        mobileOpen ? "translate-x-0" : "-translate-x-full"
+      }`}>
+        <p className="text-xs text-slate-500 uppercase mb-4">Workspace</p>
+        {navigation}
+        <p className="text-xs text-slate-600 mt-8">TraceLens v1.0.0</p>
+      </aside>
+
+      <div className="flex min-w-0 flex-1 flex-col pt-16 md:pt-0">
+        {children}
+      </div>
     </div>
   );
 }
-
 
 // ==========================================
 // 4. STATISTICS CARD
