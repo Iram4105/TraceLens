@@ -279,6 +279,7 @@ function App({ analysis, loading, error }) {
                   <th className="pb-4">Service</th>
                   <th className="pb-4">Severity</th>
                   <th className="pb-4">Occurrences</th>
+                  <th className="pb-4">Date &amp; Time</th>
                   <th className="pb-4">Status</th>
                 </tr>
               </thead>
@@ -287,7 +288,7 @@ function App({ analysis, loading, error }) {
 
                 {loading ? (
                   <tr>
-                    <td colSpan="5" className="py-10 text-center text-slate-500">
+                    <td colSpan="6" className="py-10 text-center text-slate-500">
                       Loading incidents...
                     </td>
                   </tr>
@@ -305,6 +306,7 @@ function App({ analysis, loading, error }) {
                       service={incident.service}
                       severity={incident.severity}
                       count={incident.occurrence_count}
+                      dateTime={incident.last_seen || incident.first_seen}
                       status="Detected"
                     />
                   ))
@@ -499,7 +501,7 @@ function SeverityRow({ label, count, total, color }) {
 // 6. INCIDENT TABLE ROW
 // ==========================================
 
-function IncidentRow({ name, service, severity, count, status }) {
+function IncidentRow({ name, service, severity, count, dateTime, status }) {
   const severityColors = {
     CRITICAL: "bg-red-500/10 text-red-400",
     HIGH: "bg-orange-500/10 text-orange-400",
@@ -531,6 +533,10 @@ function IncidentRow({ name, service, severity, count, status }) {
 
       <td className="py-5">
         {count}
+      </td>
+
+      <td className="py-5 text-slate-400 whitespace-nowrap">
+        {dateTime || "Timestamp unavailable"}
       </td>
 
       <td className="py-5 text-slate-400">
