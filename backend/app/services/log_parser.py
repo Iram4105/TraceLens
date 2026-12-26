@@ -5,14 +5,14 @@ from datetime import datetime
 def parse_log_line(line: str):
     """
     Extract timestamp, severity, service name and message
-    from a single application log line.
+    from a single application log line while preserving its source text.
     """
 
     pattern = (
-        r"(?P<timestamp>\d{4}-\d{2}-\d{2}\s+\d{2}:\d{2}:\d{2})"
-        r"\s+(?P<level>ERROR|WARN|WARNING|INFO|DEBUG|TRACE)"
-        r"\s+\[(?P<service>[^\]]+)\]"
-        r"\s+(?P<message>.*)"
+        r"(?P<timestamp>\\d{4}-\\d{2}-\\d{2}\\s+\\d{2}:\\d{2}:\\d{2})"
+        r"\\s+(?P<level>ERROR|WARN|WARNING|INFO|DEBUG|TRACE)"
+        r"\\s+\\[(?P<service>[^\\]]+)\\]"
+        r"\\s+(?P<message>.*)"
     )
 
     match = re.match(pattern, line.strip(), re.IGNORECASE)
@@ -28,7 +28,6 @@ def parse_log_line(line: str):
         return None
 
     level = data["level"].upper()
-
     if level == "WARNING":
         level = "WARN"
 
@@ -36,12 +35,13 @@ def parse_log_line(line: str):
         "timestamp": data["timestamp"],
         "level": level,
         "service": data["service"],
-        "message": data["message"]
+        "message": data["message"],
+        "raw_line": line
     }
 
 
 def parse_logs(log_content: str):
-    """Parse multiple log lines."""
+    """Parse multiple log lines and retain source line references."""
 
     parsed_logs = []
     invalid_lines = []
