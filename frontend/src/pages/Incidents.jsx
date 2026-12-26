@@ -25,17 +25,9 @@ function formatDate(value) {
   return Number.isNaN(date.getTime()) ? value : date.toLocaleString();
 }
 
-function getStoredStatuses() {
-  try {
-    return JSON.parse(localStorage.getItem("tracelens-incident-statuses") || "{}");
-  } catch {
-    return {};
-  }
-}
-
 export default function Incidents() {
   const [incidents, setIncidents] = useState([]);
-  const [statuses, setStatuses] = useState(getStoredStatuses);
+  const [savingStatus, setSavingStatus] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [search, setSearch] = useState("");
@@ -81,21 +73,35 @@ export default function Incidents() {
     }
   };
 
-  const updateStatus = (incident, nextStatus) => {
-    const key = incident.incident_id || `${incident.service || "unknown"}::${incident.error_message || incident.message || ""}`;
-    const next = { ...statuses, [key]: nextStatus };
-    setStatuses(next);
+  const updateStatus = async (incident, nextStatus) => {
+    if (!incident.incident_id) {
+      setError("This incident has no incident_id, so AWS cannot update its status.");
+      return;
+    }
+    setSavingStatus(true);
+    setError("");
     try {
-      localStorage.setItem("tracelens-incident-statuses", JSON.stringify(next));
-    } catch {
-      setError("Could not save this status in this browser.");
+      const response = await fetch(`${API}/incidents/status`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ incident_id: incident.incident_id, status: nextStatus }),
+      });
+      const data = await response.json();
+      if (!response.ok || !data.success) throw new Error(data.error || `Status update failed: ${response.status}`);
+      setIncidents((current) => current.map((item) =>
+        item.incident_id === incident.incident_id
+          ? { ...item, ...data.incident, status: nextStatus }
+          : item
+      ));
+      setSelected(null);
+    } catch (err) {
+      setError(err.message || "Unable to save incident status to DynamoDB.");
+    } finally {
+      setSavingStatus(false);
     }
   };
 
-  const getStatus = (incident) => {
-    const key = incident.incident_id || `${incident.service || "unknown"}::${incident.error_message || incident.message || ""}`;
-    return statuses[key] || incident.status || "OPEN";
-  };
+  const getStatus = (incident) => incident.status || "OPEN";
 
   const filtered = useMemo(() => incidents.filter((item) => {
     const term = search.toLowerCase();
@@ -103,11 +109,10 @@ export default function Incidents() {
       (item.service || "").toLowerCase().includes(term) ||
       (item.error_message || item.message || "").toLowerCase().includes(term);
     const matchesSeverity = severity === "ALL" || item.severity === severity;
-    const key = item.incident_id || `${item.service || "unknown"}::${item.error_message || item.message || ""}`;
-    const currentStatus = statuses[key] || item.status || "OPEN";
+    const currentStatus = item.status || "OPEN";
     const matchesStatus = statusFilter === "ALL" || currentStatus === statusFilter;
     return matchesSearch && matchesSeverity && matchesStatus;
-  }), [incidents, search, severity, statusFilter, statuses]);
+  }), [incidents, search, severity, statusFilter]);
 
   const badge = (value) => ({
     CRITICAL: "bg-red-500/15 text-red-400",
@@ -188,7 +193,7 @@ export default function Incidents() {
             <div className="flex flex-wrap justify-between items-center gap-3 mb-5">
               <div className="flex items-center gap-2"><AlertTriangle size={18} className="text-orange-400"/><h3 className="font-semibold">Incident Investigation & Timeline</h3></div>
               <label className="flex items-center gap-2 text-sm text-slate-300">Update status
-                <select value={status} onChange={(e) => updateStatus(item, e.target.value)} className="bg-[#09090f] border border-white/10 rounded-lg px-3 py-2">
+                <select value={status} disabled={savingStatus} onChange={(e) => updateStatus(item, e.target.value)} className="bg-[#09090f] border border-white/10 rounded-lg px-3 py-2 disabled:opacity-50">
                   {STATUS_OPTIONS.map((value) => <option key={value} value={value}>{value}</option>)}
                 </select>
               </label>
@@ -200,7 +205,7 @@ export default function Incidents() {
               <div className="rounded-lg bg-[#09090f] border border-white/5 p-4"><Clock3 size={17} className="text-violet-300 mb-2"/><p className="text-xs text-slate-500">Last seen in logs</p><p className="text-sm mt-1">{formatDate(item.last_seen)}</p></div>
               <div className="rounded-lg bg-[#09090f] border border-white/5 p-4"><CheckCircle2 size={17} className="text-emerald-300 mb-2"/><p className="text-xs text-slate-500">Detected by TraceLens</p><p className="text-sm mt-1">{formatDate(item.detected_at)}</p></div>
             </div>
-            <p className="text-xs text-amber-300/80 mt-4">Status changes are currently saved in this browser only. They are not yet synchronized to DynamoDB.</p>
+            <p className="text-xs text-emerald-300/80 mt-4">Incident status is saved in DynamoDB and is shared across devices.</p>
             <p className="text-sm text-slate-400 mt-4 mb-1">Related log line numbers</p><p>{Array.isArray(item.line_numbers) ? item.line_numbers.join(", ") : "Not available"}</p>
           </div>;
         })()}
