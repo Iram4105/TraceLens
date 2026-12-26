@@ -3,25 +3,18 @@ from datetime import datetime
 
 
 def parse_log_line(line: str):
-    """
-    Extract timestamp, severity, service name and message
-    from a single application log line while preserving its source text.
-    """
-
+    """Extract structured fields while preserving the exact source line."""
     pattern = (
-        r"(?P<timestamp>\\d{4}-\\d{2}-\\d{2}\\s+\\d{2}:\\d{2}:\\d{2})"
-        r"\\s+(?P<level>ERROR|WARN|WARNING|INFO|DEBUG|TRACE)"
-        r"\\s+\\[(?P<service>[^\\]]+)\\]"
-        r"\\s+(?P<message>.*)"
+        r"(?P<timestamp>\d{4}-\d{2}-\d{2}\s+\d{2}:\d{2}:\d{2})"
+        r"\s+(?P<level>ERROR|WARN|WARNING|INFO|DEBUG|TRACE)"
+        r"\s+\[(?P<service>[^\]]+)\]"
+        r"\s+(?P<message>.*)"
     )
-
     match = re.match(pattern, line.strip(), re.IGNORECASE)
-
     if not match:
         return None
 
     data = match.groupdict()
-
     try:
         datetime.strptime(data["timestamp"], "%Y-%m-%d %H:%M:%S")
     except ValueError:
@@ -41,25 +34,19 @@ def parse_log_line(line: str):
 
 
 def parse_logs(log_content: str):
-    """Parse multiple log lines and retain source line references."""
-
+    """Parse logs with exact one-based source line references."""
     parsed_logs = []
     invalid_lines = []
 
     for line_number, line in enumerate(log_content.splitlines(), start=1):
         if not line.strip():
             continue
-
         parsed = parse_log_line(line)
-
         if parsed:
             parsed["line_number"] = line_number
             parsed_logs.append(parsed)
         else:
-            invalid_lines.append({
-                "line_number": line_number,
-                "content": line
-            })
+            invalid_lines.append({"line_number": line_number, "content": line})
 
     return {
         "logs": parsed_logs,
