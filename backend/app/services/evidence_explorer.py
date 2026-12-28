@@ -4,7 +4,7 @@ import re
 from datetime import datetime
 
 RECOVERY_PATTERNS = (
-    r"\b(recovered|recovery complete|healthy|health check passed|connection restored|successfully connected|service started)\b",
+    r"\b(recovered|recovery complete|healthy|health check passed|connection restored|successfully connected)\b",
     r"\b(resumed|back online|ready to accept requests|dependency available)\b",
 )
 FAILURE_PATTERNS = (
