@@ -1,98 +1,94 @@
 <div align="center">
 
-# 🔎 TraceLens
+# TraceLens
 
-### AI-Assisted Incident Investigation Platform
+### Evidence-led application log analysis and incident investigation
 
-**Turn raw application logs into structured insights and actionable incident investigations.**
+**Upload application logs. Detect recurring failures. Inspect the evidence. Understand likely causes.**
 
-<p>
-  <a href="https://trace-lens-five.vercel.app"><strong>🚀 Live Demo</strong></a>
-  &nbsp; · &nbsp;
-  <a href="https://github.com/Iram4105/TraceLens"><strong>⭐ Source Code</strong></a>
-</p>
+[![Live demo](https://img.shields.io/badge/Live%20Demo-Open%20TraceLens-6f42c1?style=for-the-badge)](https://trace-lens-five.vercel.app)
+[![Source](https://img.shields.io/badge/Source-GitHub-181717?style=for-the-badge&logo=github)](https://github.com/Iram4105/TraceLens)
 
-![React](https://img.shields.io/badge/React-20232A?style=for-the-badge&logo=react&logoColor=61DAFB)
-![FastAPI](https://img.shields.io/badge/FastAPI-009688?style=for-the-badge&logo=fastapi&logoColor=white)
-![Python](https://img.shields.io/badge/Python-3776AB?style=for-the-badge&logo=python&logoColor=white)
-![AWS](https://img.shields.io/badge/AWS-232F3E?style=for-the-badge&logo=amazonaws&logoColor=FF9900)
-![Vercel](https://img.shields.io/badge/Vercel-000000?style=for-the-badge&logo=vercel&logoColor=white)
+![React](https://img.shields.io/badge/React-19-149eca?logo=react)
+![Python](https://img.shields.io/badge/Python-3.12-3776ab?logo=python)
+![FastAPI](https://img.shields.io/badge/FastAPI-API-009688?logo=fastapi)
+![AWS](https://img.shields.io/badge/AWS-S3%20%7C%20Lambda%20%7C%20DynamoDB-ff9900?logo=amazonaws)
+![CI](https://github.com/Iram4105/TraceLens/actions/workflows/ci.yml/badge.svg)
 
 </div>
 
 ---
 
-## ✨ Overview
+## Overview
 
-TraceLens is a cloud-based log analysis and incident investigation platform designed to help developers understand application failures faster. It ingests application log files, parses log entries, groups recurring errors into incidents, suggests probable root causes using explainable rules, and stores log and incident data using AWS services.
+TraceLens is an incident-investigation application for developers who need to turn raw application logs into structured, traceable findings. It parses supported log lines, groups repeated errors into incidents, attaches source-linked evidence, and generates explainable rule-based root-cause hypotheses.
 
-> **🚧 Project status — Active development:** The current version supports log-file upload, parsing, rule-based incident detection, explainable root-cause suggestions, and AWS-backed incident data retrieval. Advanced monitoring and AI capabilities in the roadmap are planned, not yet implemented.
+> **Project status:** Active development. The current implementation includes log upload and parsing, incident grouping, rule-based root-cause suggestions, evidence exploration, and AWS-backed storage/integration. The roadmap distinguishes planned capabilities from implemented functionality.
 
-## 🎬 Demo
+## Why TraceLens?
 
-<p align="center">
-  <a href="https://trace-lens-five.vercel.app"><strong>🚀 Open Live Demo</strong></a>
-  &nbsp; · &nbsp;
-  <a href="https://github.com/Iram4105/TraceLens"><strong>💻 Source Code</strong></a>
-</p>
+When an application fails, developers often have to scan large log files manually. TraceLens helps shorten that first investigation loop:
 
-## 🧭 Quick Navigation
+1. Upload a `.log` or `.txt` file.
+2. Parse supported entries and identify invalid lines.
+3. Group repeated errors by service and message.
+4. Review the exact source lines and nearby context.
+5. Inspect a probable cause, supporting evidence, and recommended checks.
+6. Store the original log file in Amazon S3 for retrieval.
 
-- [Live Demo & ](#-demo)
-- [Architecture](#-architecture)
-- [Key Features](#-what-tracelens-does)
-- [Technology Stack](#-technology-stack)
-- [API Overview](#-api-overview)
-- [Run Locally](#-run-locally)
-- [Configuration](#-configuration)
-- [Roadmap](#-planned-functionalities--roadmap)
-- [Testing & Security](#-testing)
-- [Limitations](#-current-limitations)
+## Current capabilities
 
-## 🏗️ Architecture
+| Capability | What is implemented |
+|---|---|
+| Log ingestion | Upload supported `.log` and `.txt` files through FastAPI |
+| Validation | File extension and UTF-8 content validation |
+| Parsing | Timestamp, severity, service, message, raw line and original line number |
+| Incident detection | Groups ERROR entries by service and exact error message |
+| Severity baseline | Occurrence-based HIGH / CRITICAL classification |
+| Root-cause suggestions | Explainable keyword/rule-based categories and recommendations |
+| Evidence explorer | Supporting, contextual and contradicting source-linked log entries |
+| Original log storage | Uploads source files to Amazon S3 |
+| AWS integration | API Gateway/Lambda processing and DynamoDB-backed incident/history flow in the configured AWS integration |
+| Dashboard | Incident summaries, incident exploration and service-related views |
 
-We built TraceLens as a four-layer incident investigation application:
+### Important implementation boundary
 
-1. **Presentation layer** — React dashboard for uploading logs, exploring parsed entries, and reviewing incidents.
-2. **Application/API layer** — FastAPI validates uploaded files, parses log content, detects incidents, and generates root-cause suggestions.
-3. **Processing layer** — AWS API Gateway invokes AWS Lambda to analyze the stored S3 log object and provide AWS-backed incident data.
-4. **Storage layer** — Amazon S3 stores uploaded log files, while Amazon DynamoDB stores incident and upload-summary records.
+Root-cause suggestions are currently generated by deterministic rules and log evidence. They are **not** produced by a trained machine-learning model or an LLM diagnosis engine. Confidence labels are heuristic evidence labels, not calibrated probabilities. Real-time monitoring, distributed tracing, team workflows and alerting remain roadmap items.
 
-### System flow
+## Architecture
+
+TraceLens currently has a four-layer application design:
+
+- **Presentation:** React + Vite dashboard for uploads, logs, incidents and evidence.
+- **API/application:** FastAPI validates uploads and coordinates parsing, incident detection, root-cause analysis and evidence construction.
+- **Cloud processing/integration:** Amazon API Gateway and AWS Lambda provide the configured serverless analysis integration.
+- **Storage:** Amazon S3 stores original uploaded log files; DynamoDB is used by the AWS-backed incident/history integration.
+
+### High-level flow
 
 ```mermaid
 flowchart TD
-    U[User] --> FE[React + Vite Dashboard]
-    FE -->|Upload .log / .txt| API[FastAPI API]
-    API -->|Validate and parse| S3[(Amazon S3)]
-    S3 -->|Return object key| GW[Amazon API Gateway]
+    U[Developer] --> UI[React + Vite dashboard]
+    UI -->|POST log file| API[FastAPI]
+    API --> V[Validate UTF-8 and file type]
+    V --> P[Parse log entries]
+    P --> D[Detect repeated errors]
+    D --> R[Rule-based root-cause analysis]
+    R --> E[Build source-linked evidence]
+    API -->|Store original file| S3[(Amazon S3)]
+    API -->|Analysis response| UI
+    S3 -->|Object key| GW[API Gateway]
     GW --> L[AWS Lambda]
-    L --> DB[(Amazon DynamoDB)]
-    DB -->|Saved incidents and upload summaries| FE
-    L -->|Analysis response| FE
+    L --> DB[(DynamoDB)]
+    DB --> H[Incident and upload history]
+    H --> UI
 ```
 
-The current upload flow calls FastAPI first and then calls the AWS `/analyze` endpoint with the S3 object key. Dashboard and history views retrieve saved data through the API Gateway endpoints.
+The diagram is a logical view of the current integration, not a claim that every request is processed exclusively by Lambda. The FastAPI upload route performs parsing, incident detection, root-cause analysis and evidence construction in the application API path.
 
-## 🔍 What TraceLens Does
+## Example supported log format
 
-### 1. Upload application logs
-- Accepts `.log` and `.txt` files.
-- Checks the file extension and rejects empty files in the frontend.
-- Backend validates the file type and UTF-8 content.
-- Stores the original uploaded file in a private S3 bucket.
-
-### 2. Parse log entries
-The current parser extracts:
-- Timestamp
-- Log level: `ERROR`, `WARN`, `INFO`, `DEBUG`, or `TRACE`
-- Service name
-- Log message
-- Original line number
-
-It also reports invalid or unrecognized log lines.
-
-**Current parser format:** timestamp followed by severity, a service name in square brackets, and a message. For example:
+The current parser expects a timestamp, severity, service name in square brackets and a message:
 
 ```text
 2026-12-17 10:15:30 ERROR [payment-service] Database connection failed
@@ -100,283 +96,150 @@ It also reports invalid or unrecognized log lines.
 2026-12-17 10:15:32 WARN [order-service] Request latency is high
 ```
 
-### 3. Detect incidents
-- Groups `ERROR` entries by service and exact error message.
-- Counts repeated occurrences.
-- Records first seen, last seen, and matching line numbers.
-- Sorts incidents by occurrence count.
-- Assigns the current severity using a simple occurrence rule: three or more occurrences are marked `CRITICAL`; fewer are marked `HIGH`.
+Parsed records preserve source line information so incident evidence can link findings back to the uploaded file.
 
-This is the current baseline rule and is intended to become configurable.
+## Technology stack
 
-### 4. Suggest probable root causes
-The backend currently uses an explainable keyword/rule-based analyzer. Its categories include:
-- Database failure
-- Network failure
-- Timeout failure
-- Memory failure
-- Authentication failure
-- Payment failure
-- Disk failure
-- Configuration failure
-- Unclassified application failure
-
-For each incident, it returns a probable cause, evidence, a confidence label, and recommended investigation steps.
-
-**Important:** Root-cause analysis in the current version is rule-based. It is not yet a trained machine-learning model or an LLM-based diagnosis. The confidence label describes the available rule and log evidence; it is not a statistically calibrated probability.
-
-### 5. Review saved incident data
-The AWS-backed dashboard retrieves:
-- Saved incidents
-- Upload summary information
-- Total parsed log counts
-- Incident records
-
-The Incidents page supports searching, severity filtering, refreshing data, and expanding an incident to inspect its details. The Services page presents service-related information from the available AWS data.
-
-## ✅ Current Features
-
-| Feature | Current capability |
+| Layer | Technologies |
 |---|---|
-| Log upload | Upload `.log` and `.txt` files |
-| Input validation | File extension, empty-file and UTF-8 validation |
-| Log parsing | Timestamp, level, service, message and line number |
-| Invalid-line reporting | Counts and reports unrecognized lines |
-| Incident detection | Groups repeated ERROR messages by service |
-| Severity classification | Occurrence-based HIGH / CRITICAL baseline |
-| Root-cause suggestions | Explainable keyword-based rules |
-| Evidence | Matching log evidence and line references |
-| S3 storage | Stores original uploaded log files |
-| AWS processing | API Gateway and Lambda analysis flow |
-| Persistent data | DynamoDB incident and upload-summary records |
-| Dashboard | Incident totals, severity summary and recent incidents |
-| Incident explorer | Search, severity filter, refresh and investigation details |
-| Services view | Service-related incident information |
+| Frontend | React, Vite, Tailwind CSS, React Router, Axios, Recharts, Lucide |
+| Backend | Python, FastAPI, Uvicorn |
+| AWS SDK/integration | Boto3, Amazon S3, API Gateway, Lambda, DynamoDB |
+| Quality | pytest, focused backend test modules, GitHub Actions CI |
+| Delivery | Vercel frontend hosting, Docker support for backend |
 
-## 🧰 Technology Stack
+## API
 
-### Frontend
-- **React** — component-based user interface
-- **Vite** — frontend build tool and development server
-- **Tailwind CSS** — styling
-- **React Router** — page navigation
-- **Axios** — HTTP requests
-- **Lucide React** — icons
-- **Recharts** — charting dependency for dashboard visualizations
+The FastAPI application currently exposes these routes:
 
-### Backend
-- **Python**
-- **FastAPI** — REST API
-- **Uvicorn** — ASGI server
-- **Boto3** — AWS SDK for Python
-- **python-multipart** — file upload handling
-- **python-dotenv** — local environment configuration
-
-### AWS Cloud
-- **Amazon S3** — uploaded log-file storage
-- **AWS Lambda** — serverless log processing
-- **Amazon API Gateway** — HTTP API endpoints
-- **Amazon DynamoDB** — incident and upload-summary persistence
-- **AWS IAM** — service permissions and access control
-- **AWS Elastic Beanstalk** — planned/current backend hosting target; deployment must be verified before treating it as production-live
-
-### Deployment and Development
-- **Vercel** — frontend hosting
-- **Git and GitHub** — source control
-- **Windows / PowerShell** — local development environment
-
-## 🔌 API Overview
-
-The current application uses these endpoints:
-
-| Method | Endpoint | Purpose |
+| Method | Route | Purpose |
 |---|---|---|
-| GET | `/` | FastAPI service information |
-| GET | `/health` | FastAPI health check |
-| POST | `/api/logs/analyze` | Validate, parse, analyze and upload a log file |
-| POST | `/analyze` | API Gateway endpoint that sends an S3 object key for Lambda processing |
-| GET | `/incidents` | Retrieve saved incident records |
-| GET | `/uploads` | Retrieve upload summary information |
+| `GET` | `/` | API welcome/status response |
+| `GET` | `/health` | Basic application health response |
+| `POST` | `/api/logs/analyze` | Validate, store and analyze an uploaded log file |
+| `GET` | `/api/logs/download` | Generate a short-lived download URL for a validated S3 object key |
 
-The last four endpoints are exposed through the configured API Gateway base URL. Request and response schemas should be confirmed against the deployed API before integrating external clients.
+The AWS API Gateway routes are configured separately from the FastAPI routes. Confirm the deployed API Gateway contract and environment before relying on those endpoints in another client.
 
-## ⚙️ Run Locally
+Interactive FastAPI documentation is available locally at `/docs`.
+
+## Run locally
 
 ### Prerequisites
-- Python 3.11 or newer (the deployment environment is configured for Python 3.12)
-- Node.js and npm
-- An AWS account and an S3 bucket
-- AWS credentials configured locally, or an appropriate AWS IAM role in the hosting environment
 
-### 1. Clone the repository
+- Python 3.12 recommended
+- Node.js (22 or newer recommended)
+- npm
+- AWS credentials with access to the configured private S3 bucket if testing upload/storage end-to-end
+
+### 1. Clone
 
 ```bash
 git clone https://github.com/Iram4105/TraceLens.git
 cd TraceLens
 ```
 
-### 2. Configure the backend
+### 2. Start the backend
+
+Windows PowerShell:
+
+```powershell
+cd backend
+py -3.12 -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
+```
+
+macOS/Linux:
 
 ```bash
 cd backend
-python -m venv .venv
-```
-
-Activate the virtual environment:
-
-**Windows PowerShell**
-```powershell
-.\.venv\Scripts\Activate.ps1
-```
-
-**macOS / Linux**
-```bash
+python3.12 -m venv .venv
 source .venv/bin/activate
+python -m pip install -r requirements.txt
 ```
 
-Install dependencies:
-
-```bash
-pip install -r requirements.txt
-```
-
-Create `backend/.env` for local configuration:
+Create `backend/.env` with your own values:
 
 ```env
 AWS_DEFAULT_REGION=ap-southeast-2
-S3_BUCKET_NAME=your-private-s3-bucket-name
+S3_BUCKET_NAME=your-private-s3-bucket
+FRONTEND_ORIGINS=http://localhost:5173
 ```
 
-Configure AWS credentials using an AWS-supported method, such as the AWS CLI profile or environment credentials. Do not commit access keys or the `.env` file to GitHub.
+Configure AWS credentials through an AWS-supported local profile or environment mechanism. Never commit credentials or the `.env` file.
 
-Start FastAPI from the `backend` directory:
+Start the API from the `backend` directory:
 
 ```bash
 uvicorn app.main:app --reload --host 127.0.0.1 --port 8000
 ```
 
-Backend URLs:
-- API root: http://127.0.0.1:8000/
+- API: http://127.0.0.1:8000
 - Health: http://127.0.0.1:8000/health
-- Interactive API documentation: http://127.0.0.1:8000/docs
+- API docs: http://127.0.0.1:8000/docs
 
-### 3. Configure the frontend
+### 3. Start the frontend
 
-Open a second terminal:
+In a second terminal:
 
 ```bash
 cd frontend
-npm install
-```
-
-Create `frontend/.env`:
-
-```env
-VITE_API_URL=http://127.0.0.1:8000
-VITE_AWS_API_URL=https://p2ye9xicge.execute-api.ap-southeast-2.amazonaws.com
-```
-
-Start the Vite development server:
-
-```bash
+npm ci
 npm run dev
 ```
 
-Open http://localhost:5173.
+Open the local URL printed by Vite (normally http://localhost:5173).
 
-For a production frontend deployment, set `VITE_API_URL` to the deployed FastAPI base URL and `VITE_AWS_API_URL` to the API Gateway base URL in the hosting provider's environment-variable settings, then rebuild/redeploy the frontend.
+Configure the frontend's API base URLs using the environment-variable names already consumed by the frontend source. Do not assume a variable name from this document without checking the current client configuration.
 
-## 🔐 Configuration
+## Tests and continuous integration
 
-| Variable | Used by | Description |
-|---|---|---|
-| `AWS_DEFAULT_REGION` | Backend | AWS region, currently `ap-southeast-2` |
-| `S3_BUCKET_NAME` | Backend | Private S3 bucket for uploaded logs |
-| `FRONTEND_ORIGINS` | Backend | Comma-separated allowed frontend origins for CORS |
-| `VITE_API_URL` | Frontend | FastAPI base URL |
-| `VITE_AWS_API_URL` | Frontend | API Gateway base URL |
+Focused backend test modules live under `backend/`. Install the isolated development dependencies and run them from the repository root:
 
-Never expose AWS credentials in frontend variables. Vite variables prefixed with `VITE_` are bundled into client-side code and are public.
+```bash
+python -m pip install -r backend/requirements-dev.txt
+PYTHONPATH=backend python -m pytest backend -q
+```
 
-## 🗺️ Planned Functionalities / Roadmap
+Build and lint the frontend:
 
-The following are proposed additions. They are **not represented as completed features**.
+```bash
+cd frontend
+npm ci
+npm run build
+npm run lint
+```
 
-### Phase 1 — Strengthen the current product
-- [ ] Responsive mobile navigation and improved mobile layouts
-- [ ] Real dashboard charts and incident trends
-- [ ] Clean up component names, configuration and repository structure
-- [ ] Improve API error handling and upload-size validation
-- [ ] Add automated backend and frontend tests
-- [ ] Add persistent log-history browsing
+GitHub Actions runs the backend test suite and frontend production build for pushes and pull requests targeting `main`. AWS integration tests that require real credentials/resources should be run separately with a properly configured test environment.
 
-### Phase 2 — Incident management
-- [ ] Incident lifecycle: Open, Acknowledged, Investigating and Resolved
-- [ ] Assign incidents to users or teams
-- [ ] Add investigation notes and activity history
-- [ ] Configurable severity and incident grouping rules
-- [ ] Incident timeline and resolution tracking
+## Security and operational notes
 
-### Phase 3 — Advanced investigation
-- [ ] Improved root-cause analysis using correlated log evidence
-- [ ] AI/LLM-assisted explanations with citations to actual log evidence
-- [ ] Distributed tracing using trace IDs
-- [ ] Service dependency graph and cascading-failure analysis
-- [ ] Advanced historical log search and filtering
+- Keep the S3 bucket private and grant only the minimum IAM permissions required.
+- Never place AWS access keys, tokens, passwords or private log samples in the repository.
+- Treat application logs as potentially sensitive data; define access, retention and deletion policies before production use.
+- Restrict `FRONTEND_ORIGINS` to trusted origins in production.
+- The download endpoint returns a short-lived URL; protect access to the API endpoint in any multi-user deployment.
+- Add authentication and authorization before exposing incident data to multiple users.
+- Validate resource limits and upload-size constraints before accepting untrusted large files.
 
-### Phase 4 — Monitoring and alerts
-- [ ] Real-time incident notifications
-- [ ] Email and Slack integrations
-- [ ] Configurable alert thresholds
-- [ ] Service health and performance metrics
-- [ ] Latency, throughput and error-rate monitoring
+## Roadmap
 
-### Phase 5 — Security and scale
-- [ ] User authentication and role-based access control
-- [ ] Multi-user workspaces
-- [ ] Asynchronous processing with SQS and dead-letter queues
-- [ ] CloudWatch dashboards, alarms and operational monitoring
-- [ ] Log retention and lifecycle policies
-- [ ] CI/CD using GitHub Actions
+The following items are planned, not claims about current functionality:
 
-### Phase 6 — Reporting
-- [ ] Downloadable incident reports
-- [ ] PDF export
-- [ ] Incident analytics and recurring-failure reports
-- [ ] Team and service-level performance summaries
+- [ ] Configurable log-format adapters and structured JSON log ingestion
+- [ ] Upload-size limits and stronger resource controls
+- [ ] Persistent searchable log history
+- [ ] Incident lifecycle and assignment workflows
+- [ ] Configurable grouping and severity policies
+- [ ] Correlation IDs and distributed trace exploration
+- [ ] AI/LLM-assisted explanations grounded in cited log evidence
+- [ ] Real-time alerting and notification integrations
+- [ ] Authentication, roles and multi-user workspaces
+- [ ] Service dependency visualization and operational analytics
+- [ ] End-to-end tests for the complete AWS upload-to-history flow
 
-## 🧪 Testing
-
-The following local checks have been run during development:
-- Log parser test script
-- Incident detector test script
-- Root-cause analyzer test script
-- Python syntax compilation for the FastAPI entry point
-- Dependency consistency check using `pip check`
-- Frontend production build using `npm run build`
-
-These checks do not replace end-to-end tests against the deployed AWS services. A full deployment smoke test should verify upload, S3 storage, Lambda processing, DynamoDB persistence, and dashboard retrieval.
-
-## 🛡️ Security Notes
-
-- Keep the S3 bucket private.
-- Use IAM roles for AWS workloads instead of hard-coded access keys.
-- Never commit `.env`, credentials, tokens, or private log files.
-- Restrict CORS to the actual frontend domains in production.
-- Add authentication and authorization before using the platform with sensitive or multi-user logs.
-- Treat uploaded logs as potentially sensitive; define retention, access and deletion policies before production use.
-
-## ⚠️ Current Limitations
-
-- The parser currently supports a specific timestamp/severity/service log format; arbitrary log formats are not automatically detected.
-- Incident grouping currently uses exact service and error-message matches.
-- Current severity classification is based on occurrence count, not business impact.
-- Root-cause suggestions use keyword rules rather than a trained AI model.
-- The current dashboard is not yet a full real-time observability system.
-- Authentication, team collaboration, alert delivery and distributed tracing are roadmap items.
-- Production backend availability and the complete AWS upload-to-dashboard flow must be verified in the target environment.
-
-## 📁 Repository Structure
+## Repository layout
 
 ```text
 TraceLens/
@@ -387,38 +250,42 @@ TraceLens/
 │   │       ├── log_parser.py
 │   │       ├── incident_detector.py
 │   │       ├── root_cause_analyzer.py
+│   │       ├── evidence_explorer.py
 │   │       └── s3_service.py
+│   ├── Dockerfile
 │   ├── requirements.txt
-│   └── Procfile
+│   ├── requirements-dev.txt
+│   └── test_*.py
 ├── frontend/
 │   ├── src/
-│   │   ├── components/
-│   │   ├── pages/
-│   │   └── App.jsx
+│   ├── public/
 │   ├── package.json
 │   └── vite.config.js
-└── README.md
+└── .github/
+    └── workflows/
+        └── ci.yml
 ```
 
-This is a high-level view of the main application files; additional frontend components, configuration and test files may also exist.
-
-## 🤝 Contributing
-
-Contributions and suggestions are welcome.
+## Contributing
 
 1. Fork the repository.
-2. Create a feature branch.
-3. Make focused changes and add tests where possible.
-4. Run backend checks and `npm run build`.
-5. Open a pull request describing the change.
+2. Create a focused feature branch.
+3. Add or update tests for behaviour changes.
+4. Run backend tests and the frontend production build.
+5. Open a pull request with the problem, implementation and validation steps.
 
-## 📄 License
+## License
 
-No license has been specified yet. Unless a license is added to this repository, standard copyright applies and reuse/redistribution permissions are not explicitly granted.
+No license file is currently included. Until a license is added, standard copyright applies and reuse permissions are not explicitly granted.
 
-## 👩‍💻 Author
+## Author
 
-**TraceLens** — built as a cloud and software engineering project to explore log analysis, incident detection, explainable root-cause investigation and AWS-based application architecture.
+**Iram** · [GitHub](https://github.com/Iram4105) · [LinkedIn](https://linkedin.com/in/iram-61aa30297)
 
-- GitHub: [Iram4105](https://github.com/Iram4105)
-- Repository: [Iram4105/TraceLens](https://github.com/Iram4105/TraceLens)
+---
+
+<div align="center">
+
+Built to make incident investigation more explainable, evidence-led and developer-friendly.
+
+</div>
