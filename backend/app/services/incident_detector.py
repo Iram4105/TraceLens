@@ -6,12 +6,12 @@ from datetime import datetime, timezone
 def normalize_error_message(message):
     """Normalize volatile IDs, UUIDs, numbers and quoted values for grouping."""
     value = str(message or "").strip().lower()
-    value = re.sub(r"\\b[0-9a-f]{8}-[0-9a-f-]{27,}\\b", "<uuid>", value)
-    value = re.sub(r"\\b0x[0-9a-f]+\\b", "<id>", value)
-    value = re.sub(r"\\b[0-9a-f]{12,}\\b", "<id>", value)
-    value = re.sub(r"(['\"]).*?\\1", "<value>", value)
-    value = re.sub(r"\\b\\d+(?:\\.\\d+)?\\b", "<n>", value)
-    value = re.sub(r"\\s+", " ", value)
+    value = re.sub(r"\b[0-9a-f]{8}-[0-9a-f-]{27,}\b", "<uuid>", value)
+    value = re.sub(r"\b0x[0-9a-f]+\b", "<id>", value)
+    value = re.sub(r"\b[0-9a-f]{12,}\b", "<id>", value)
+    value = re.sub(r"(['\"]).*?\1", "<value>", value)
+    value = re.sub(r"\b\d+(?:\.\d+)?\b", "<n>", value)
+    value = re.sub(r"\s+", " ", value)
     return value
 
 
